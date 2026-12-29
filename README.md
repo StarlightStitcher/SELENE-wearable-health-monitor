@@ -71,17 +71,19 @@ The three sensors communicate with the microcontroller through a shared I²C bus
 
 ## ✦ Firmware Architecture
 
-The firmware was developed in MicroPython and organized into modular components to separate sensor communication, signal processing, wireless communication, and application-level functionality.
+The firmware is written in MicroPython for the Raspberry Pi Pico 2 W. The repository groups the implementation by responsibility:
 
-| Module | Responsibility |
+| Path | Responsibility |
 |---|---|
-| `main.py` | System initialization and main application loop |
-| `max30102.py` | PPG sensor configuration and FIFO data acquisition |
-| `max30205.py` | Temperature sensor driver |
-| `veml7700.py` | Ambient light sensor driver and contact detection |
-| `spo2_hr.py` | Heart rate, SpO₂, and respiratory rate calculations |
-| `ble_simple_peripheral.py` | BLE peripheral communication |
-| `ble_advertising.py` | BLE advertising payload generation |
+| `firmware/main.py` | Initializes the sensors and BLE peripheral, runs the acquisition loop, and formats outgoing measurements. |
+| `firmware/sensors/` | Drivers for the MAX30102, MAX30205, and VEML7700 sensors. |
+| `firmware/processing/spo2_hr.py` | Heart rate, SpO₂, and respiratory-rate estimation routines. |
+| `firmware/communication/` | BLE peripheral, advertising, UART-service, and connection-management modules. |
+| `firmware/tests/` | Standalone sensor and signal-processing validation scripts. |
+
+The main application configures I²C bus 0 with SDA on GP4, SCL on GP5, and a 400 kHz bus frequency. It initializes the BLE peripheral with the advertised name `Wearable`, checks sensor connectivity, and then enters the measurement loop.
+
+**Deployment note:** The source files are organized into subdirectories in this repository, while `main.py` uses module-level imports (for example, `from max30205 import MAX30205`). The modules therefore need to be placed on the Pico's MicroPython import path, or the imports adjusted to match the chosen on-device directory layout, when deploying the firmware. The repository layout itself has not been presented as a tested one-command installer.
 
 ### Signal Processing
 
