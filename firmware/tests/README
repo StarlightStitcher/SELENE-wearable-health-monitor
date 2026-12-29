@@ -1,19 +1,23 @@
-# SELENE Sensor Validation Tests
+# SELENE Firmware Validation Tests
 
-This directory contains standalone test scripts used to validate the individual sensors before system integration.
+This directory contains standalone MicroPython scripts used to check sensor communication and validate selected measurement-processing functions on the Raspberry Pi Pico 2 W.
 
 ## Test Scripts
 
 | File | Description |
 |---|---|
-| `test_max30102.py` | Tests red and infrared PPG data acquisition from the MAX30102 sensor. |
-| `test_max30205.py` | Tests temperature readings from the MAX30205 sensor. |
-| `test_veml7700.py` | Tests ambient light measurements and skin-contact detection using the VEML7700 sensor. |
+| `test_max30102.py` | Checks the MAX30102 connection and continuously prints raw red and infrared PPG samples. |
+| `test_max30205.py` | Checks the MAX30205 connection and continuously prints temperature readings. |
+| `test_spo2_hr.py` | Collects MAX30102 red and infrared samples, then calculates and prints heart-rate and SpO₂ estimates using the processing module. |
 
 ## Running the Tests
 
-Run each test script independently on the Raspberry Pi Pico 2 W using MicroPython.
+Run each script independently on the Raspberry Pi Pico 2 W using MicroPython. The required driver and processing modules must be available on the device's MicroPython import path.
 
-The corresponding sensor driver must be available on the device.
+These scripts provide component-level checks; they are not a complete automated test suite.
 
-These tests support individual sensor validation prior to full system integration.
+## Notes
+
+- The active MAX30102 driver used by these tests is `firmware/sensors/max30102.py`, which uses MicroPython's `machine.I2C` interface.
+- `firmware/sensors/max_30102.py` is a separate legacy implementation that uses `smbus`; it is not imported by the current Pico firmware.
+- There is currently no standalone `test_veml7700.py` script in this directory. The VEML7700 is initialized and checked for I²C connectivity by the main application.
